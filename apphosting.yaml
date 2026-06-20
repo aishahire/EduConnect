@@ -1,0 +1,14 @@
+# Settings to manage and configure a Firebase App Hosting backend.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  maxInstances: 10
+  minInstances: 1
+  memory: 1Gi
+  cpu: 1
+
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: studio-1799274510-11fa5
+  - variable: NODE_ENV
+    value: production

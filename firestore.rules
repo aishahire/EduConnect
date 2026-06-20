@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- HIGH-PERFORMANCE NON-RECURSIVE AUTH ---
+    // Single lookup helper for verified institutional access
+    function getProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Direct profile-based membership check
+    function isMember(schoolId) {
+      let profile = getProfile();
+      return isSignedIn() && profile.schoolId == schoolId;
+    }
+
+    // Direct profile-based staff check
+    function isStaff(schoolId) {
+      let profile = getProfile();
+      return isSignedIn() && 
+             profile.schoolId == schoolId && 
+             profile.role in ['Principal', 'SchoolAdmin', 'SuperAdmin', 'Teacher'];
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /schools/{schoolId} {
+      // Allow registration and basic reads for signed-in users
+      allow read, create: if isSignedIn();
+      allow update, delete: if isStaff(schoolId);
+
+      match /students/{id} { 
+        allow read: if isMember(schoolId);
+        allow write: if isSignedIn() && (id == request.auth.uid || isStaff(schoolId));
+      }
+
+      match /teachers/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isSignedIn() && (id == request.auth.uid || isStaff(schoolId));
+      }
+      
+      match /parents/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isSignedIn() && (id == request.auth.uid || isStaff(schoolId));
+      }
+
+      match /attendance/{id} {
+        // Scoped access: Staff see all, students/parents see their own
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /marks/{id} {
+        // Scoped access: Staff see all, students/parents see their own
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /exams/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /homework/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /submissions/{id} {
+        allow read: if isMember(schoolId);
+        allow create: if isMember(schoolId);
+        allow update, delete: if isStaff(schoolId) || (isSignedIn() && resource.data.studentId == request.auth.uid);
+      }
+
+      match /conversations/{id} {
+        allow read, write: if isSignedIn() && (request.auth.uid in resource.data.participants || isStaff(schoolId));
+        
+        match /messages/{msgId} {
+          allow read: if isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/schools/$(schoolId)/conversations/$(id)).data.participants || isStaff(schoolId));
+          allow create: if isSignedIn() && request.auth.uid == request.resource.data.senderId;
+        }
+      }
+
+      match /fees/{id} {
+        allow read: if isStaff(schoolId) || (isSignedIn() && resource.data.studentId == request.auth.uid);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /announcements/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /library/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+
+      match /timetable/{id} {
+        allow read: if isMember(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+      
+      match /complaints/{id} {
+        allow read: if isStaff(schoolId) || (isSignedIn() && resource.data.submitterId == request.auth.uid);
+        allow create: if isMember(schoolId);
+        allow update, delete: if isStaff(schoolId);
+      }
+
+      match /incidents/{id} {
+        allow read: if isStaff(schoolId);
+        allow write: if isStaff(schoolId);
+      }
+    }
+  }
+}

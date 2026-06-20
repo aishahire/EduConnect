@@ -1,0 +1,135 @@
+
+{
+  "entities": {
+    "School": {
+      "title": "School",
+      "description": "Represents an educational institution in the SaaS platform.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "subscriptionPlan": { "type": "string", "enum": ["Basic", "Enterprise"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contactEmail"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Central user entity with role-based access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "Parent", "Student"] },
+        "photoURL": { "type": "string" },
+        "phoneNumber": { "type": "string" }
+      },
+      "required": ["uid", "email", "role", "schoolId"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record linked to a school and class.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "name": { "type": "string" },
+        "class": { "type": "string" },
+        "section": { "type": "string" },
+        "parentId": { "type": "string" },
+        "gpa": { "type": "number" },
+        "attendanceRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["Excellent", "Good", "Watch", "At Risk"] }
+      }
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Daily attendance tracking for students.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "class": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["present", "absent", "late"] },
+        "markedBy": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "date", "status", "markedBy"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "An examination event or term.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "term": { "type": "string" },
+        "startDate": { "type": "string", "format": "date" },
+        "type": { "type": "string", "enum": ["Quiz", "Midterm", "Final", "Internal"] },
+        "status": { "type": "string", "enum": ["Draft", "Published", "Completed"] }
+      }
+    },
+    "Fee": {
+      "title": "Fee",
+      "description": "Fee payment record.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Overdue"] },
+        "type": { "type": "string" }
+      }
+    },
+    "LibraryItem": {
+      "title": "Library Item",
+      "description": "Digital library resource.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "category": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["PDF", "Video", "Note"] }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["password", "google"]
+  },
+  "firestore": {
+    "/schools/{schoolId}": {
+      "schema": "School",
+      "description": "Root collection for schools."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles for all roles."
+    },
+    "/schools/{schoolId}/students/{studentId}": {
+      "schema": "Student",
+      "description": "Student records."
+    },
+    "/schools/{schoolId}/attendance/{recordId}": {
+      "schema": "AttendanceRecord",
+      "description": "Attendance logs."
+    },
+    "/schools/{schoolId}/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Exams."
+    },
+    "/schools/{schoolId}/fees/{feeId}": {
+      "schema": "Fee",
+      "description": "Fee records."
+    },
+    "/schools/{schoolId}/library/{itemId}": {
+      "schema": "LibraryItem",
+      "description": "Library resources."
+    }
+  }
+}

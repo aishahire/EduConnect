@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "school-hero",
+      "description": "Modern school building exterior",
+      "imageUrl": "https://picsum.photos/seed/school1/1200/600",
+      "imageHint": "modern school"
+    },
+    {
+      "id": "student-profile-1",
+      "description": "Student studying in a library",
+      "imageUrl": "https://picsum.photos/seed/student1/400/400",
+      "imageHint": "student studying"
+    },
+    {
+      "id": "teacher-portrait",
+      "description": "Professional teacher in a classroom",
+      "imageUrl": "https://picsum.photos/seed/teacher1/400/400",
+      "imageHint": "professional teacher"
+    },
+    {
+      "id": "library-books",
+      "description": "Rows of books in a digital library",
+      "imageUrl": "https://picsum.photos/seed/books1/800/600",
+      "imageHint": "library books"
+    }
+  ]
+}
